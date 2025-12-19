@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>돈독한 투자 MBTI 검사</title>
+    <style>
+        /* 기본 스타일 설정 */
+        :root {
+            --primary-color: #3B82F6;
+            --bg-color: #f3f4f6;
+            --text-color: #1f2937;
+            --white: #ffffff;
+            /* 결과별 테마 컬러 */
+            --type-a: #10B981; /* 토끼형: 초록 */
+            --type-b: #3B82F6; /* 사슴형: 파랑 */
+            --type-c: #EF4444; /* 야수형: 빨강 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            position: relative;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1, h2, h3 { margin: 0 0 15px 0; }
+        p { line-height: 1.6; color: #4b5563; margin-bottom: 20px; }
+
+        /* 버튼 스타일 */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, opacity 0.2s;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-option {
+            background-color: var(--white);
+            color: var(--text-color);
+            border: 2px solid #e5e7eb;
+            text-align: left;
+            padding: 12px 20px;
+            font-weight: normal;
+        }
+        .btn-option:hover {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+        }
+        /* 공유하기 버튼 스타일 */
+        .btn-share {
+            background-color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .btn-restart {
+            background-color: white;
+            color: #6b7280;
+            border: 2px solid #e5e7eb;
+        }
+
+        /* 화면 전환 */
+        .screen { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 프로그레스 바 */
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            height: 8px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 결과 페이지 스타일 */
+        .result-image-box {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .result-image-box svg {
+            width: 100%;
+            height: 100%;
+            /* 테마 컬러 적용을 위한 필터 */
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+        
+        .result-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .result-box {
+            background-color: #f8fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .result-box h3 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+        .result-box ul { padding-left: 20px; margin: 0; }
+        .result-box li { margin-bottom: 5px; }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-top: 30px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen" class="screen">
+            <h1>돈독한 투자 MBTI 검사</h1>
+            <p style="font-weight: bold; font-size: 1.2rem; color: var(--primary-color);">"투자는 성격이다."</p>
+            <p>
+                성격을 모르고 투자하면 반드시 흔들립니다.<br>
+                내면 속에 숨겨진<br>
+                <strong>나만의 투자 동물</strong>을 찾아보세요!
+            </p>
+            <button class="btn" onclick="startTest()">내 투자 성향 알아보기</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <h2 id="question-text" style="font-size: 1.3rem;">질문 내용</h2>
+            <div id="options-container">
+                </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <div id="result-image-container" class="result-image-box"></div>
+            
+            <div id="result-tag" class="result-tag">TYPE A</div>
+            <h1 id="result-title" style="font-size: 1.8rem;">결과 제목</h1>
+            <p id="result-desc" style="font-style: italic; font-weight: 500; font-size: 1.1rem;">"한줄 요약"</p>
+            
+            <div class="result-box">
+                <h3>🔍 성향 특징</h3>
+                <ul id="result-features"></ul>
+            </div>
+
+            <div class="result-box">
+                <h3>🧩 추천 포트폴리오</h3>
+                <p id="result-portfolio" style="font-weight: bold; color: var(--primary-color);"></p>
+                <p id="result-advice" style="font-size: 0.9rem; color: #666;"></p>
+            </div>
+
+            <div class="result-box">
+                <h3>💡 투자 원칙</h3>
+                <ul id="result-rules"></ul>
+            </div>
+
+            <button class="btn btn-share" onclick="copyShareLink()">🔗 내 결과 링크 복사하기</button>
+            <button class="btn btn-restart" onclick="restartTest()">처음부터 다시하기</button>
+            
+            <div class="footer-text">
+                "투자에서 중요한 건 ‘얼마 벌었냐’가 아니라<br>
+                ‘끝까지 버틸 수 있느냐’입니다."
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SVG 이미지 데이터 (코드 내장형)
+        const images = {
+            rabbit: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="var(--type-a)"><path d="M328.3 293.1l-6.2-47.4c-1-8.3-8.1-14.6-16.5-14.6H206.4c-8.4 0-15.5 6.3-16.5 14.6l-6.2 47.4c-7.3 55.5-23.9 104.6-46.3 145.9-3.9 7.1 1.2 15.7 9.3 15.7h218.7c8.1 0 13.2-8.6 9.3-15.7-22.4-41.3-39-90.4-46.3-145.9zM111 437.8v19c0 14.9 12.1 27 27 27h13.9c13.7 0 24.8-11.1 24.8-24.8V346.7c-24.7 30.4-46.6 61.9-65.7 91.1zM208 128V32H80C35.8 32 0 67.8 0 112v16c0 8.8 7.2 16 16 16h32V128H208zM304 32v96h160V128c0-44.2-35.8-80-80-80H304zM464 144v202.7c0 13.7 11.1 24.8 24.8 24.8h13.9c14.9 0 27-12.1 27-27v-19c-19.1-29.2-41-60.7-65.7-91.1V144z"/></svg>`,
+            deer: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="var(--type-b)"><path d="M256 224c-79.4 0-144 64.6-144 144s64.6 144 144 144 144-64.6 144-144-64.6-144-144-144zm0 240c-52.9 0-96-43.1-96-96s43.1-96 96-96 96 43.1 96 96-43.1 96-96 96zM367.5 160l-48.8-48.8c-7.5-7.5-7.5-19.8 0-27.3l24.3-24.3c5-5 5-13.1 0-18.1L312.8 11.3c-5-5-13.1-5-18.1 0L256 50.1l-38.7-38.7c-5-5-13.1-5-18.1 0l-30.2 30.2c-5 5-5 13.1 0 18.1l24.3 24.3c7.5 7.5 7.5 19.8 0 27.3L144.5 160H64c-35.3 0-64 28.7-64 64v32c0 17.7 14.3 32 32 32s32-14.3 32-32v-32h32.1c10.5 25 25.6 48 44.6 67.8-15 16.9-24.7 38.7-24.7 62.2 0 53 43 96 96 96s96-43 96-96c0-23.5-9.7-45.3-24.7-62.2 19-19.8 34.1-42.8 44.6-67.8H448v32c0 17.7 14.3 32 32 32s32-14.3 32-32v-32c0-35.3-28.7-64-64-64h-80.5z"/></svg>`,
+            beast: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="var(--type-c)"><path d="M256 224c-79.4 0-144 64.6-144 144s64.6 144 144 144 144-64.6 144-144-64.6-144-144-144zm0 240c-52.9 0-96-43.1-96-96s43.1-96 96-96 96 43.1 96 96-43.1 96-96 96zM432 32h-64c-17.7 0-32 14.3-32 32v64H176V64c0-17.7-14.3-32-32-32H80c-44.2 0-80 35.8-80 80v64c0 17.7 14.3 32 32 32h64v32H64c-17.7 0-32 14.3-32 32v128c0 44.2 35.8 80 80 80h32v-64h64v64h64c44.2 0 80-35.8 80-80V272c0-17.7-14.3-32-32-32h-32v-32h64c17.7 0 32-14.3 32-32V112c0-44.2-35.8-80-80-80z"/></svg>`
+        };
+
+        // 데이터 설정 (동물형으로 변경)
+        const questions = [
+            { q: "1. 10% 하락 시 내 반응은?", a: { type: 'A', text: "잠 못 잔다 😭" }, b: { type: 'B', text: "일단 지켜본다 👀" }, c: { type: 'C', text: "기회다! 추가 매수 💰" } },
+            { q: "2. 수익률 목표는?", a: { type: 'A', text: "안전하게 연 5~7%" }, b: { type: 'B', text: "적당히 연 8~12%" }, c: { type: 'C', text: "화끈하게 연 15% 이상" } },
+            { q: "3. 투자 기간은?", a: { type: 'A', text: "10년 이상 장기" }, b: { type: 'B', text: "5~10년 중장기" }, c: { type: 'C', text: "상황 따라 유동적" } },
+            { q: "4. 손실 어디까지 버텨?", a: { type: 'A', text: "-5%도 힘들어..." }, b: { type: 'B', text: "-15% 까지는 OK" }, c: { type: 'C', text: "-30% 이상도 버팀!" } },
+            { q: "5. 투자 공부 얼마나 해?", a: { type: 'A', text: "거의 안 함" }, b: { type: 'B', text: "가끔 필요할 때" }, c: { type: 'C', text: "매일 뉴스 챙겨봄" } },
+            { q: "6. 급등주를 보면?", a: { type: 'A', text: "무서워서 피함" }, b: { type: 'B', text: "탈까 말까 고민" }, c: { type: 'C', text: "바로 분석 들어감" } },
+            { q: "7. 배당 vs 성장?", a: { type: 'A', text: "따박따박 배당금" }, b: { type: 'B', text: "반반 섞어서" }, c: { type: 'C', text: "미래 성장성 올인" } },
+            { q: "8. 제일 싫은 상황은?", a: { type: 'A', text: "내 원금 까먹는 것" }, b: { type: 'B', text: "남들 벌 때 못 버는 것" }, c: { type: 'C', text: "수익이 너무 느린 것" } },
+            { q: "9. 시장 뉴스 반응은?", a: { type: 'A', text: "불안해서 안 봄" }, b: { type: 'B', text: "참고만 함" }, c: { type: 'C', text: "적극적으로 활용함" } },
+            { q: "10. 최종 투자 목적은?", a: { type: 'A', text: "편안한 노후 준비" }, b: { type: 'B', text: "안정적 자산 증식" }, c: { type: 'C', text: "빠른 경제적 자유" } }
+        ];
+
+        const results = {
+            A: {
+                title: "겁 많은 신중파, '토끼형' 🐰",
+                tag: "안정 추구형",
+                color: "var(--type-a)",
+                svg: images.rabbit,
+                desc: "“돈은 느리게 벌어도, 잠은 발 뻗고 자야지!”",
+                features: ["작은 소리(하락)에도 깜짝 놀라 도망가요.", "안전한 굴(예금, 채권)을 가장 좋아해요.", "잃지 않는 것이 버는 것보다 중요해요."],
+                portfolio: "SCHD / JEPI / VOO (채권·배당 중심)",
+                advice: "조급해하지 마세요. 당신의 무기는 '시간'입니다. 꾸준함이 결국 이깁니다.",
+                rules: ["수익률보다 지속성", "매달 기계적 자동 적립", "급등주 추격 매수 금지"]
+            },
+            B: {
+                title: "우아한 현실파, '사슴형' 🦌",
+                tag: "밸런스형",
+                color: "var(--type-b)",
+                svg: images.deer,
+                desc: "“뿔도 멋져야 하고, 도망갈 다리도 튼튼해야지.”",
+                features: ["수익과 안정 사이에서 멋지게 균형을 잡아요.", "무모한 도전은 싫지만, 기회는 놓치기 싫어해요.", "주변을 살피며 신중하게 움직여요."],
+                portfolio: "QQQM + SCHD + JEPI (성장5:안정5)",
+                advice: "지금처럼 균형을 유지하세요. 주기적인 리밸런싱이 핵심입니다.",
+                rules: ["철저한 분산 투자", "연 1~2회 포트폴리오 점검", "한 테마 몰빵 금지"]
+            },
+            C: {
+                title: "야생의 승부사, '야수형' 🐯",
+                tag: "수익 추구형",
+                color: "var(--type-c)",
+                svg: images.beast,
+                desc: "“리스크 없는 성공은 없다. 사냥을 시작하지.”",
+                features: ["거친 정글(변동성 시장)을 즐겨요.", "상처(손실)를 입어도 금방 회복하고 다시 달려들어요.", "먹잇감(기회)을 포착하면 망설이지 않아요."],
+                portfolio: "SOXX / TQQQ / 테마ETF (성장·레버리지 중심)",
+                advice: "야성미는 좋지만, 덫을 조심하세요. 손절 기준을 칼같이 지켜야 살아남습니다.",
+                rules: ["확실한 손절 기준 준수", "현금 비중(총알) 항상 확보", "뇌동매매 절대 금지"]
+            }
+        };
+
+        let currentStep = 0;
+        let scores = { A: 0, B: 0, C: 0 };
+        let finalResultType = null; // 최종 결과 저장용
+
+        // 페이지 로드 시 공유된 결과가 있는지 확인
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sharedResult = urlParams.get('result');
+
+            if (sharedResult && results[sharedResult]) {
+                // 공유된 결과가 있으면 바로 결과 화면 표시
+                document.getElementById('start-screen').classList.remove('active');
+                showResult(sharedResult);
+            } else {
+                // 없으면 시작 화면 표시
+                document.getElementById('start-screen').classList.add('active');
+            }
+        };
+
+        function startTest() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentStep];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            ['a', 'b', 'c'].forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option';
+                btn.innerText = q[option].text;
+                btn.onclick = () => selectOption(q[option].type);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(type) {
+            scores[type]++;
+            currentStep++;
+            if (currentStep < questions.length) {
+                showQuestion();
+            } else {
+                calcAndShowResult();
+            }
+        }
+
+        function calcAndShowResult() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            // 결과 계산 (동점일 경우 B > C > A 우선순위)
+            let resultType = 'B';
+            const maxScore = Math.max(scores.A, scores.B, scores.C);
+            if (scores.B === maxScore) resultType = 'B';
+            else if (scores.C === maxScore) resultType = 'C';
+            else resultType = 'A';
+            
+            showResult(resultType);
+        }
+
+        function showResult(type) {
+            finalResultType = type; // 공유를 위해 저장
+            const data = results[type];
+            document.getElementById('result-screen').classList.add('active');
+
+            // 이미지 삽입
+            document.getElementById('result-image-container').innerHTML = data.svg;
+            
+            // 화면 표시 업데이트
+            const tag = document.getElementById('result-tag');
+            tag.innerText = data.tag;
+            tag.style.backgroundColor = data.color;
+
+            document.getElementById('result-title').innerText = data.title;
+            document.getElementById('result-title').style.color = data.color; // 제목에도 색상 적용
+            document.getElementById('result-desc').innerText = data.desc;
+            
+            const createList = (id, items) => {
+                const ul = document.getElementById(id);
+                ul.innerHTML = '';
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerText = item;
+                    ul.appendChild(li);
+                });
+            };
+
+            createList('result-features', data.features);
+            createList('result-rules', data.rules);
+
+            document.getElementById('result-portfolio').innerText = data.portfolio;
+            document.getElementById('result-advice').innerText = data.advice;
+        }
+
+        // 공유 링크 복사 기능
+        function copyShareLink() {
+            if (!finalResultType) return;
+            // 현재 URL에서 파라미터 제거 후 새로운 파라미터 추가
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = `${baseUrl}?result=${finalResultType}`;
+
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                alert('결과 링크가 복사되었습니다!\n친구들에게 공유해보세요. 🥳');
+            }).catch(err => {
+                alert('링크 복사에 실패했습니다. 주소창의 URL을 직접 복사해주세요.');
+            });
+        }
+        
+        function restartTest() {
+             // 파라미터가 없는 깨끗한 URL로 이동하여 새로고침
+             window.location.href = window.location.href.split('?')[0];
+        }
+    </script>
+</body>
+</html>
